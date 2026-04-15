@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>MEGA QUIZ 🌍🔥</title>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    color: white;
+    background: linear-gradient(270deg, #ff6a00, #ee0979, #00c3ff);
+    background-size: 600% 600%;
+    animation: gradient 10s ease infinite;
+}
+
+@keyframes gradient {
+    0% {background-position: 0%}
+    50% {background-position: 100%}
+    100% {background-position: 0%}
+}
+
+.box {
+    background: rgba(0,0,0,0.75);
+    padding: 20px;
+    margin: 30px auto;
+    width: 90%;
+    max-width: 600px;
+    border-radius: 20px;
+}
+
+img {
+    width: 100%;
+    max-height: 200px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+button {
+    display:block;
+    width:90%;
+    margin:10px auto;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+.correct { background:#2ecc71; }
+.wrong { background:#e74c3c; }
+
+.progress {
+    height:10px;
+    background:#444;
+    border-radius:10px;
+    overflow:hidden;
+    margin-bottom:15px;
+}
+
+.progress-bar {
+    height:10px;
+    background:#00ffcc;
+    width:0%;
+}
+
+#timer {
+    font-size:18px;
+    margin:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+<h1>🌍 MEGA QUIZ GEOGRAFICZNY 🔥</h1>
+
+<div class="progress"><div class="progress-bar" id="bar"></div></div>
+
+<div id="timer">⏱️ 15</div>
+<img id="img" src="">
+<h2 id="q"></h2>
+<div id="ans"></div>
+</div>
+
+<script>
+
+const questions = [
+
+{q:"Stolica Polski?",img:"https://source.unsplash.com/600x300/?warsaw",a:["Warszawa","Kraków","Poznań","Gdańsk"],c:0},
+
+{q:"Największy ocean?",img:"https://source.unsplash.com/600x300/?ocean",a:["Atlantycki","Indyjski","Spokojny","Arktyczny"],c:2},
+
+{q:"Gdzie leży Japonia?",img:"https://source.unsplash.com/600x300/?japan",a:["Europa","Azja","Afryka","Australia"],c:1},
+
+{q:"Stolica Japonii?",img:"https://source.unsplash.com/600x300/?tokyo",a:["Tokio","Osaka","Kioto","Hiroshima"],c:0},
+
+{q:"Najwyższa góra świata?",img:"https://source.unsplash.com/600x300/?mountain",a:["K2","Everest","Mont Blanc","Kilimandżaro"],c:1},
+
+{q:"Stolica Francji?",img:"https://source.unsplash.com/600x300/?paris",a:["Paryż","Lyon","Marsylia","Nicea"],c:0},
+
+{q:"Stolica Włoch?",img:"https://source.unsplash.com/600x300/?rome",a:["Rzym","Mediolan","Neapol","Turyn"],c:0},
+
+{q:"Największa pustynia?",img:"https://source.unsplash.com/600x300/?desert",a:["Sahara","Gobi","Kalahari","Antarktyda"],c:3},
+
+{q:"Największa wyspa?",img:"https://source.unsplash.com/600x300/?greenland",a:["Grenlandia","Madagaskar","Borneo","Islandia"],c:0},
+
+{q:"Największy kraj świata?",img:"https://source.unsplash.com/600x300/?russia",a:["USA","Chiny","Rosja","Kanada"],c:2}
+
+];
+
+let i=0, score=0, time=15, interval;
+
+function load(){
+    clearInterval(interval);
+    time=15;
+
+    document.getElementById("q").innerText = (i+1)+". "+questions[i].q;
+    document.getElementById("img").src = questions[i].img;
+
+    document.getElementById("bar").style.width =
+    (i/questions.length*100)+"%";
+
+    document.getElementById("timer").innerText="⏱️ "+time;
+
+    interval=setInterval(()=>{
+        time--;
+        document.getElementById("timer").innerText="⏱️ "+time;
+        if(time==0) next();
+    },1000);
+
+    const ans=document.getElementById("ans");
+    ans.innerHTML="";
+
+    questions[i].a.forEach((t,idx)=>{
+        const b=document.createElement("button");
+        b.innerText=t;
+        b.onclick=()=>check(b,idx);
+        ans.appendChild(b);
+    });
+}
+
+function check(btn,idx){
+    clearInterval(interval);
+    const all=document.querySelectorAll("button");
+    all.forEach(b=>b.disabled=true);
+
+    if(idx==questions[i].c){
+        btn.classList.add("correct");
+        score++;
+    } else {
+        btn.classList.add("wrong");
+        all[questions[i].c].classList.add("correct");
+    }
+
+    setTimeout(next,1000);
+}
+
+function next(){
+    i++;
+    if(i<questions.length){
+        load();
+    } else {
+        let percent = Math.round((score/questions.length)*100);
+
+        let text="";
+        if(percent<40) text="😅 Słabo, spróbuj jeszcze raz!";
+        else if(percent<70) text="👍 Jest dobrze!";
+        else if(percent<90) text="🔥 Bardzo dobrze!";
+        else text="👑 MISTRZ ŚWIATA!";
+
+        document.querySelector(".box").innerHTML=
+        `<h1>KONIEC 🎉</h1>
+         <h2>${score}/${questions.length} (${percent}%)</h2>
+         <h3>${text}</h3>
+
+         <p>Zeskanuj QR i udostępnij quiz:</p>
+         <img src="https://quickchart.io/qr?size=200&text=https://GRZYBEK6767.github.io/quiz">
+
+         <hr>
+         <p style="font-size:14px;opacity:0.8;">
+         Autorzy:<br>
+         Ignacy Osijewski<br>
+         Xawery Tuziński<br>
+         Mikołaj Wojciechowski<br>
+         klasa 1B
+         </p>
+        `;
+    }
+}
+
+load();
+
+</script>
+
+</body>
+</html>
